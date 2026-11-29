@@ -1,7 +1,7 @@
-from abc import abstractmethod
+from abc import ABC, abstractmethod
 import numpy as np
 
-class Loss:
+class Loss(ABC):
     def __init__(self, funcs: tuple[list, list]) -> None:
         self.func = funcs[0]
         self.dfunc = funcs[1]
