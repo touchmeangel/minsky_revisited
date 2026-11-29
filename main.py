@@ -1,6 +1,7 @@
 from pathlib import Path
 from optimizers.sgd import SGD
 from optimizers.adam import Adam
+from loss.binary_cross_entropy import BCE
 from mlp import MLP
 import numpy as np
 
@@ -12,12 +13,12 @@ X = np.array([[0, 0],[0, 1],[1, 0],[1, 1]], dtype=float)
 Y = np.array([[0], [1], [1], [0]])
 
 if model_file.exists():
-    nn = MLP.load(PATH)
+    nn = MLP.load(PATH, BCE)
     print(f"loaded model at {PATH}")
     loss = nn.evaluate(X, Y)
     print(f"loss: {loss:.6f}")
 else:
-    nn = MLP()
+    nn = MLP(BCE)
     nn.save(PATH)
     print("no model exists, starting training...")
     
@@ -28,7 +29,7 @@ else:
     loss = nn.evaluate(X, Y)
     print(f"[SGD] loss after ({(before_loss-loss)*100/before_loss:.6f}% improvement): {loss:.6f}")
     
-    nn = MLP.load(PATH)    
+    nn = MLP.load(PATH, BCE)    
     before_loss = nn.evaluate(X, Y)
     print(f"loss before: {before_loss:.6f}")
     opt = Adam(nn.parameters())
