@@ -1,47 +1,51 @@
-from optimizers.base import Optimizer
-from loss.base import Loss
+from collections import deque
 import numpy as np
-
-# the idea is that we compute Hinv @ v
-# (V H0 Vᵀ + rho s sᵀ) v  =  V · H0 · (Vᵀ v)  +  rho s (sᵀ v)
-def two_loop(g, S, Y, gamma=1.0):
-    q = g.copy()
-    rhos = [1.0 / (y @ s) for s, y in zip(S, Y)]
-    alphas = [0.0] * len(S)
-    for i in reversed(range(len(S))):
-        alphas[i] = rhos[i] * (S[i] @ q)
-        q = q - alphas[i] * Y[i]  # Vᵀ v = v − rho y (s·v) = v − α y, where α = rho (s·v).
-    r = gamma * q
-    for i in range(len(S)):
-        beta = rhos[i] * (Y[i] @ r)
-        r = r + S[i] * (alphas[i] - beta) # V r = r − rho s (y·r) = r − β s, where β = rho (y·r).
-    return r # result = r − β s + α s = r + s (α − β)
+from optimizers.base import Optimizer
 
 class LBFGS(Optimizer):
-    def __init__(
-        self,
-        params,
-        gamma=1.0
-    ):
-        super().__init__(params, gamma)
+    def __init__(self, params, f, lr: float = 1.0, history: int = 10):
+        super().__init__(params, lr)
+        self.f = f
+        self.hist = deque(maxlen=history)
+        self.prev = None
 
-        self.S = []
-        self.Y = []
+    def _two_loop(self, g):
+        q, alphas = g.copy(), []
+        for s, y in reversed(self.hist):
+            a = (s @ q) / (y @ s)
+            alphas.append(a)
+            q -= a * y
+        if self.hist:
+            s, y = self.hist[-1]
+            q *= (s @ y) / (y @ y)
+        for (s, y), a in zip(self.hist, reversed(alphas)):   # oldest -> newest
+            b = (y @ q) / (y @ s)
+            q += (a - b) * s
+        return q
 
-    def step(self, loss: Loss, outputs: np.ndarray, Y: np.ndarray):
-        grads = self._prepare_grads(grads)
+    def _set(self, w: np.ndarray):
+        i = 0
+        for p in self.params:
+            p[...] = w[i:i + p.size].reshape(p.shape)
+            i += p.size
 
-        # for grad in grads:        
-            g = grad(w)
-            step = -two_loop(g, S, Y)
-            t = 1.0 # IMPORTANT, HALF THE STEP SIZE, BECAUSE APPARENTLY ESTIMATIONS MIGHT OVERSHOOT, WHILE UNDERSHOOTING ON THE OTHER HAND WONT CAUSE ANY PROBLEMS
-            while f(w + t * step) > f(w): t /= 2
-            step = t * step
-            w += step
-            y = grad(w) - g
-            if y @ step > 0: # yHy=curvature at y, negative curvature describes local maximums
-                S.append(step)
-                Y.append(y)
+    def step(self, grads: list[np.ndarray]):
+        g = self._prepare_grads(grads)
+        g = np.concatenate([a.ravel() for a in g])
 
-            if len(S) > 10: S = S[1:]
-            if len(Y) > 10: Y = Y[1:] 
+        if self.prev is not None:            # curvature pair from the previous move
+            g_old, s = self.prev
+            y = g - g_old
+            if y @ s > 0:
+                self.hist.append((s, y))
+
+        step = -self._two_loop(g)
+        w = np.concatenate([a.ravel() for a in self.params])
+        f0, t = self.f(), self.lr
+
+        self._set(w + t * step)
+        while self.f() > f0:
+            t /= 2
+            self._set(w + t * step)
+
+        self.prev = (g, t * step)
