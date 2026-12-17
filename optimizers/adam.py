@@ -32,7 +32,7 @@ class Adam(Optimizer):
         grads = self._prepare_grads(grads)
         
         for i, (param, grad) in enumerate(zip(self.params, grads)):
-            grad = grad + self.weight_decay * param
+            grad = grad + self.weight_decay * param # derivative of squared sum is 2*original sum, so we just embed that 2 into our weight decay so it easier to control
 
             self.m[i] = self.b1 * self.m[i] + (1 - self.b1) * grad
 
