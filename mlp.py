@@ -76,16 +76,17 @@ class MLP:
         np.savez(path, allow_pickle=False, **arrays)
 
     @staticmethod
-    def load(path: str, loss: type[Loss]) -> "MLP":
-        layers: list[Layer] = []
+    def load(path: str, loss: type[Loss], layers: list[Layer]) -> "MLP":
         with np.load(path) as arrays:
-            n = len(arrays.files) // 2
-            for i in range(n):
-                weights = arrays[f"W{i}"]
-                activation = SIGMOID if i == n - 1 else RELU
-                inputs, outputs = weights.shape
-                layer = Linear(inputs, outputs, activation)
-                layer.weights = weights
-                layer.biases = arrays[f"b{i}"]
-                layers.append(layer)
+            saved = sum(name.startswith("W") for name in arrays.files)
+            if saved != len(layers):
+                raise ValueError(f"file has {saved} layers, got {len(layers)}")
+
+            for i, layer in enumerate(layers):
+                weights, biases = arrays[f"W{i}"], arrays[f"b{i}"]
+                if (weights.shape != layer.weights.shape
+                        or biases.shape != layer.biases.shape):
+                    raise ValueError(f"shape mismatch in layer {i}")
+                layer.weights, layer.biases = weights, biases
+
         return MLP(loss, layers)
