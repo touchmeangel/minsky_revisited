@@ -24,16 +24,14 @@ def make_layers() -> list[Layer]:
         Linear(5, 1, SIGMOID, seed=44),
     ]
 
+
 if model_file.exists():
     nn = MLP.load(PATH, BCE, make_layers())
     print(f"loaded model at {PATH}")
     loss = nn.evaluate(X, Y)
     print(f"loss: {loss:.6f}")
 else:
-    nn = MLP(
-        BCE,
-        make_layers()
-    )
+    nn = MLP(BCE, make_layers())
     nn.save(PATH)
     print("no model exists, starting training...")
 

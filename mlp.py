@@ -84,8 +84,10 @@ class MLP:
 
             for i, layer in enumerate(layers):
                 weights, biases = arrays[f"W{i}"], arrays[f"b{i}"]
-                if (weights.shape != layer.weights.shape
-                        or biases.shape != layer.biases.shape):
+                if (
+                    weights.shape != layer.weights.shape
+                    or biases.shape != layer.biases.shape
+                ):
                     raise ValueError(f"shape mismatch in layer {i}")
                 layer.weights, layer.biases = weights, biases
 
