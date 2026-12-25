@@ -10,7 +10,8 @@ class Activation:
     dfunc: ActivationFn
     
     def __init__(self, func: ActivationFn, dfunc: ActivationFn) -> None:
-        pass
+        self.func = func
+        self.dfunc = dfunc
 
 def sigmoid(x: Array) -> Array:
     return 1 / (1 + np.exp(-x))

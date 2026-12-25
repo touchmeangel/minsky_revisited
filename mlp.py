@@ -1,7 +1,11 @@
+import numpy as np
+
+from func import RELU, SIGMOID
+from layers.linear import Linear
 from optimizers.base import Optimizer
 from layers.base import Layer, Gradient
 from loss.base import Loss
-import numpy as np
+from typedef import Array
 
 class MLP:
     def __init__(
@@ -12,7 +16,7 @@ class MLP:
         self.layers = layers        
         self.loss = loss([layer.activation for layer in layers])
         
-    def feedforward(self, X: np.ndarray) -> tuple[np.ndarray, list[np.ndarray], list[np.ndarray]]:
+    def feedforward(self, X: Array) -> tuple[Array, list[Array], list[Array]]:
         a = X
         zs = []
         activations = [X]
@@ -22,12 +26,12 @@ class MLP:
             activations.append(a)
         return a, zs, activations
         
-    def evaluate(self, X: np.ndarray, Y: np.ndarray) -> float:
+    def evaluate(self, X: Array, Y: Array) -> float:
         out = self.feedforward(X)[0]
         return self.loss(out, Y)
 
-    def parameters(self) -> list[np.ndarray]:
-        return self.weights + self.biases # combining everything into one list
+    def parameters(self) -> list[Array]:
+        return [param for layer in self.layers for param in (layer.weights, layer.biases)]
     
     # sq = np.array([[1., 3.],
     #            [2., 2.]])    # 2 samples, 2 outputs
@@ -35,7 +39,7 @@ class MLP:
     # np.mean(sq)                       # 8 / 4 = 2.0  -> divides by N * K (samples * outputs)
     # np.mean(np.sum(sq, axis=1))       # (4 + 4) / 2 = 4.0  -> divides by N only
     
-    def gradients(self, zs: list[np.ndarray], activations: list[np.ndarray], Y: np.ndarray) -> list[Gradient]:
+    def gradients(self, zs: list[Array], activations: list[Array], Y: Array) -> list[Gradient]:
 
         # Conv
         # a = z
@@ -46,41 +50,42 @@ class MLP:
         # ∂zij/∂W = a^L-1[i:i+n, j:j+m]
         # ∂z/∂a^L-1 = ∑ W
         
-        L = len(self.layers)
-        print(f"a: {len(activations)}, L: {L}")
-
-        grads = [Gradient()] * L
-
+        grads: list[Gradient] = []
         delta = self.loss.derivative(zs[-1], Y)
-        for i in reversed(range(L)):
-            delta, grads[i] = self.layers[i].backtrack(delta, zs[i], activations[i])
+        for i in reversed(range(len(self.layers))):
+            delta, grad = self.layers[i].backtrack(delta, zs[i], activations[i])
+            grads.append(grad)
 
+        grads.reverse()
         return grads
 
-    def train(self, X: np.ndarray, Y: np.ndarray, optimizer: Optimizer, epochs: int = 5000, log_every: int = 500):
-        N = X.shape[0]
+    def train(self, X: Array, Y: Array, optimizer: Optimizer, epochs: int = 5000, log_every: int = 500):
         for epoch in range(epochs):
             _, zs, activations = self.feedforward(X)
             if epoch % log_every == 0:
                 print(epoch, self.evaluate(X, Y))
 
             grads = self.gradients(zs, activations, Y)
-            optimizer.step(grads)
+            optimizer.step([array for grad in grads for array in (grad.weights, grad.biases)])
 
-    # def save(self, path: str) -> None:
-    #     arrays = {}
-    #     for i, (W, b) in enumerate(zip(self.weights, self.biases)):
-    #         arrays[f"W{i}"] = W
-    #         arrays[f"b{i}"] = b
-    #     np.savez(path, **arrays) 
-    
-    # @staticmethod
-    # def load(path: str, loss: type[Loss]) -> "MLP":
-    #     with np.load(path) as f:
-    #         n = len(f.files) // 2
-    #         weights = [f[f"W{i}"] for i in range(n)]
-    #         biases = [f[f"b{i}"] for i in range(n)]
-    #     sizes = (weights[0].shape[0], *[W.shape[1] for W in weights])
-    #     model = MLP(loss, sizes)
-    #     model.weights, model.biases = weights, biases
-    #     return model
+    def save(self, path: str) -> None:
+        arrays: dict[str, Array] = {}
+        for i, layer in enumerate(self.layers):
+            arrays[f"W{i}"] = layer.weights
+            arrays[f"b{i}"] = layer.biases
+        np.savez(path, allow_pickle=False, **arrays)
+
+    @staticmethod
+    def load(path: str, loss: type[Loss]) -> "MLP":
+        layers: list[Layer] = []
+        with np.load(path) as arrays:
+            n = len(arrays.files) // 2
+            for i in range(n):
+                weights = arrays[f"W{i}"]
+                activation = SIGMOID if i == n - 1 else RELU
+                inputs, outputs = weights.shape
+                layer = Linear(inputs, outputs, activation)
+                layer.weights = weights
+                layer.biases = arrays[f"b{i}"]
+                layers.append(layer)
+        return MLP(loss, layers)

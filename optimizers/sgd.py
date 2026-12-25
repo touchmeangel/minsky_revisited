@@ -1,11 +1,11 @@
 from optimizers.base import Optimizer
-from layers.base import Layer
 import numpy as np
+from typedef import Array
 
 class SGD(Optimizer):
     def __init__(
         self,
-        layers: list[Layer],
+        params: list[Array],
         lr: float = 0.01,
         momentum: float = 0.0,
         weight_decay: float = 0.0
@@ -26,7 +26,7 @@ class SGD(Optimizer):
             np.zeros_like(p) for p in self.params
         ]
 
-    def step(self, grads):
+    def step(self, grads: list[Array]):
         grads = self._prepare_grads(grads)
 
         for i, (param, grad) in enumerate(zip(self.params, grads)):

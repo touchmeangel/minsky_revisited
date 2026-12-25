@@ -1,13 +1,14 @@
 from collections import deque
 import numpy as np
+from typedef import Array
 from optimizers.base import Optimizer
 
 class LBFGS(Optimizer):
     def __init__(self, params, f, lr: float = 1.0, history: int = 10):
         super().__init__(params, lr)
         self.f = f
-        self.hist = deque(maxlen=history)
-        self.prev = None
+        self.hist: deque[tuple[Array, Array]] = deque(maxlen=history)
+        self.prev: tuple[Array, Array] | None = None
 
     def _two_loop(self, g):
         q, alphas = g.copy(), []
@@ -23,15 +24,15 @@ class LBFGS(Optimizer):
             q += (a - b) * s
         return q
 
-    def _set(self, w: np.ndarray):
+    def _set(self, w: Array):
         i = 0
         for p in self.params:
             p[...] = w[i:i + p.size].reshape(p.shape)
             i += p.size
 
-    def step(self, grads: list[np.ndarray]):
-        g = self._prepare_grads(grads)
-        g = np.concatenate([a.ravel() for a in g])
+    def step(self, grads: list[Array]):
+        prepared = self._prepare_grads(grads)
+        g = np.concatenate([a.ravel() for a in prepared])
 
         if self.prev is not None:            # curvature pair from the previous move
             g_old, s = self.prev

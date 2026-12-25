@@ -1,7 +1,8 @@
 import numpy as np
+from typedef import Array
 
 class Optimizer:
-    def __init__(self, params: list[np.ndarray], lr: float):
+    def __init__(self, params: list[Array], lr: float):
         self.params = list(params)
         self.lr = lr
 
@@ -11,7 +12,7 @@ class Optimizer:
         if lr <= 0:
             raise ValueError("Learning rate must be positive.")
 
-    def _prepare_grads(self, grads: list[np.ndarray]):
+    def _prepare_grads(self, grads: list[Array]) -> list[Array]:
         """Verifies the shape is correct"""
         grads = list(grads)
 
@@ -33,5 +34,5 @@ class Optimizer:
 
         return result
 
-    def step(self, grads: list[np.ndarray]):
+    def step(self, grads: list[Array]):
         raise NotImplementedError

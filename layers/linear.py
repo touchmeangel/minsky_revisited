@@ -1,8 +1,12 @@
 from layers.base import Gradient, Layer
-import numpy as np
+from typedef import Array
 
 class Linear(Layer):
-    def backtrack(self, delta: np.ndarray, z: np.ndarray, prev_a: np.ndarray) -> tuple[np.ndarray, Gradient]:
+    def feedforward(self, X: Array) -> tuple[Array, Array]:
+        z = X @ self.weights + self.biases
+        return self.activation.func(z), z
+
+    def backtrack(self, delta: Array, z: Array, prev_a: Array) -> tuple[Array, Gradient]:
         # sigmoid(aW + b)-y)**2 = 2(sigmoid(aW + b)-y)) * sigmoid'(aW + b) * a^L-1
         # ∂C/∂a = 2(sigmoid(aW + b)-y))
         

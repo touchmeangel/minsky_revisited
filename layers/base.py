@@ -1,9 +1,10 @@
 from abc import ABC, abstractmethod
 from func import Activation
 import numpy as np
+from typedef import Array
 
 class Gradient:
-    def __init__(self, weights: np.ndarray, biases: np.ndarray) -> None:
+    def __init__(self, weights: Array, biases: Array) -> None:
         self.weights = weights
         self.biases = biases
 
@@ -17,9 +18,9 @@ class Layer(ABC):
         self.activation = activation
         
     @abstractmethod
-    def feedforward(self, X: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    def feedforward(self, X: Array) -> tuple[Array, Array]:
         raise NotImplementedError()
     
     @abstractmethod
-    def backtrack(self, delta: np.ndarray, z: np.ndarray, prev_a: np.ndarray) -> tuple[np.ndarray, Gradient]:
+    def backtrack(self, delta: Array, z: Array, prev_a: Array) -> tuple[Array, Gradient]:
         raise NotImplementedError()

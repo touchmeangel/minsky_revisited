@@ -1,10 +1,11 @@
 from optimizers.base import Optimizer
 import numpy as np
+from typedef import Array
 
 class AdamW(Optimizer):
     def __init__(
         self,
-        params,
+        params: list[Array],
         lr: float = 1e-3,
         betas: tuple[float, float] = (0.9, 0.999),
         eps: float = 1e-8,
@@ -28,7 +29,7 @@ class AdamW(Optimizer):
         self.unused_m = self.b1
         self.unused_v = self.b2
 
-    def step(self, grads: list[np.ndarray]):
+    def step(self, grads: list[Array]):
         grads = self._prepare_grads(grads)
         
         for i, (param, grad) in enumerate(zip(self.params, grads)):
