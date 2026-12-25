@@ -1,10 +1,11 @@
 from optimizers.base import Optimizer
+from layers.base import Layer
 import numpy as np
 
 class SGD(Optimizer):
     def __init__(
         self,
-        params: list[np.ndarray],
+        layers: list[Layer],
         lr: float = 0.01,
         momentum: float = 0.0,
         weight_decay: float = 0.0

@@ -1,10 +1,10 @@
 from abc import ABC, abstractmethod
+from func import Activation
 import numpy as np
 
 class Loss(ABC):
-    def __init__(self, funcs: tuple[list, list]) -> None:
-        self.func = funcs[0]
-        self.dfunc = funcs[1]
+    def __init__(self, activations: list[Activation]) -> None:
+        self.activations = activations
     
     @abstractmethod
     def __call__(self, out: np.ndarray, Y: np.ndarray) -> float:
