@@ -2,13 +2,14 @@ from optimizers.base import Optimizer
 import numpy as np
 from typedef import Array
 
+
 class SGD(Optimizer):
     def __init__(
         self,
         params: list[Array],
         lr: float = 0.01,
         momentum: float = 0.0,
-        weight_decay: float = 0.0
+        weight_decay: float = 0.0,
     ):
         super().__init__(params, lr)
 
@@ -22,9 +23,7 @@ class SGD(Optimizer):
         self.unused = self.momentum
         self.weight_decay = weight_decay
 
-        self.velocity = [
-            np.zeros_like(p) for p in self.params
-        ]
+        self.velocity = [np.zeros_like(p) for p in self.params]
 
     def step(self, grads: list[Array]):
         grads = self._prepare_grads(grads)
@@ -33,11 +32,9 @@ class SGD(Optimizer):
             grad = grad + self.weight_decay * param
 
             if self.momentum > 0:
-                self.velocity[i] = (
-                    self.momentum * self.velocity[i] + grad
-                )
-                grad = self.velocity[i]/(1 - self.unused)
-                
+                self.velocity[i] = self.momentum * self.velocity[i] + grad
+                grad = self.velocity[i] / (1 - self.unused)
+
             param -= self.lr * grad
-        
+
         self.unused *= self.momentum

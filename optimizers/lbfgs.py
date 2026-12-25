@@ -3,6 +3,7 @@ import numpy as np
 from typedef import Array
 from optimizers.base import Optimizer
 
+
 class LBFGS(Optimizer):
     def __init__(self, params, f, lr: float = 1.0, history: int = 10):
         super().__init__(params, lr)
@@ -19,7 +20,7 @@ class LBFGS(Optimizer):
         if self.hist:
             s, y = self.hist[-1]
             q *= (s @ y) / (y @ y)
-        for (s, y), a in zip(self.hist, reversed(alphas)):   # oldest -> newest
+        for (s, y), a in zip(self.hist, reversed(alphas)):  # oldest -> newest
             b = (y @ q) / (y @ s)
             q += (a - b) * s
         return q
@@ -27,14 +28,14 @@ class LBFGS(Optimizer):
     def _set(self, w: Array):
         i = 0
         for p in self.params:
-            p[...] = w[i:i + p.size].reshape(p.shape)
+            p[...] = w[i : i + p.size].reshape(p.shape)
             i += p.size
 
     def step(self, grads: list[Array]):
         prepared = self._prepare_grads(grads)
         g = np.concatenate([a.ravel() for a in prepared])
 
-        if self.prev is not None:            # curvature pair from the previous move
+        if self.prev is not None:  # curvature pair from the previous move
             g_old, s = self.prev
             y = g - g_old
             if y @ s > 0:

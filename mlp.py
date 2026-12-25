@@ -7,15 +7,12 @@ from layers.base import Layer, Gradient
 from loss.base import Loss
 from typedef import Array
 
+
 class MLP:
-    def __init__(
-        self,
-        loss: type[Loss],
-        layers: list[Layer]
-    ) -> None:
-        self.layers = layers        
+    def __init__(self, loss: type[Loss], layers: list[Layer]) -> None:
+        self.layers = layers
         self.loss = loss([layer.activation for layer in layers])
-        
+
     def feedforward(self, X: Array) -> tuple[Array, list[Array], list[Array]]:
         a = X
         zs = []
@@ -25,21 +22,25 @@ class MLP:
             zs.append(z)
             activations.append(a)
         return a, zs, activations
-        
+
     def evaluate(self, X: Array, Y: Array) -> float:
         out = self.feedforward(X)[0]
         return self.loss(out, Y)
 
     def parameters(self) -> list[Array]:
-        return [param for layer in self.layers for param in (layer.weights, layer.biases)]
-    
+        return [
+            param for layer in self.layers for param in (layer.weights, layer.biases)
+        ]
+
     # sq = np.array([[1., 3.],
     #            [2., 2.]])    # 2 samples, 2 outputs
 
     # np.mean(sq)                       # 8 / 4 = 2.0  -> divides by N * K (samples * outputs)
     # np.mean(np.sum(sq, axis=1))       # (4 + 4) / 2 = 4.0  -> divides by N only
-    
-    def gradients(self, zs: list[Array], activations: list[Array], Y: Array) -> list[Gradient]:        
+
+    def gradients(
+        self, zs: list[Array], activations: list[Array], Y: Array
+    ) -> list[Gradient]:
         grads: list[Gradient] = []
         delta = self.loss.derivative(zs[-1], Y)
         for i in reversed(range(len(self.layers))):
@@ -49,14 +50,23 @@ class MLP:
         grads.reverse()
         return grads
 
-    def train(self, X: Array, Y: Array, optimizer: Optimizer, epochs: int = 5000, log_every: int = 500):
+    def train(
+        self,
+        X: Array,
+        Y: Array,
+        optimizer: Optimizer,
+        epochs: int = 5000,
+        log_every: int = 500,
+    ):
         for epoch in range(epochs):
             _, zs, activations = self.feedforward(X)
             if epoch % log_every == 0:
                 print(epoch, self.evaluate(X, Y))
 
             grads = self.gradients(zs, activations, Y)
-            optimizer.step([array for grad in grads for array in (grad.weights, grad.biases)])
+            optimizer.step(
+                [array for grad in grads for array in (grad.weights, grad.biases)]
+            )
 
     def save(self, path: str) -> None:
         arrays: dict[str, Array] = {}

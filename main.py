@@ -12,7 +12,7 @@ import numpy as np
 PATH = "model.npz"
 
 model_file = Path(PATH)
-X = np.array([[0, 0],[0, 1],[1, 0],[1, 1]], dtype=float)
+X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]], dtype=float)
 Y = np.array([[0], [1], [1], [0]], dtype=float)
 
 if model_file.exists():
@@ -21,30 +21,37 @@ if model_file.exists():
     loss = nn.evaluate(X, Y)
     print(f"loss: {loss:.6f}")
 else:
-    nn = MLP(BCE, [
-        Linear(2, 5, RELU, seed=42),
-        Linear(5, 5, RELU, seed=43),
-        Linear(5, 1, SIGMOID, seed=44),
-    ])
+    nn = MLP(
+        BCE,
+        [
+            Linear(2, 5, RELU, seed=42),
+            Linear(5, 5, RELU, seed=43),
+            Linear(5, 1, SIGMOID, seed=44),
+        ],
+    )
     nn.save(PATH)
     print("no model exists, starting training...")
-    
+
     before_loss = nn.evaluate(X, Y)
     print(f"loss before: {before_loss:.6f}")
     opt: Optimizer = SGD(nn.parameters())
     nn.train(X, Y, opt, epochs=5000)
     loss = nn.evaluate(X, Y)
-    print(f"[SGD] loss after ({(before_loss-loss)*100/before_loss:.6f}% improvement): {loss:.6f}")
-    
-    nn = MLP.load(PATH, BCE)    
+    print(
+        f"[SGD] loss after ({(before_loss - loss) * 100 / before_loss:.6f}% improvement): {loss:.6f}"
+    )
+
+    nn = MLP.load(PATH, BCE)
     before_loss = nn.evaluate(X, Y)
     print(f"loss before: {before_loss:.6f}")
     opt = Adam(nn.parameters())
-    nn.train(X, Y, opt, epochs=5000)    
+    nn.train(X, Y, opt, epochs=5000)
 
     nn.save(PATH)
     loss = nn.evaluate(X, Y)
-    print(f"[ADAM] loss after ({(before_loss-loss)*100/before_loss:.6f}% improvement): {loss:.6f}")
+    print(
+        f"[ADAM] loss after ({(before_loss - loss) * 100 / before_loss:.6f}% improvement): {loss:.6f}"
+    )
 
 for x, prediction in zip(X, nn.feedforward(X)[0]):
     print(x, prediction.squeeze())

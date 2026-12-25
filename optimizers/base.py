@@ -1,6 +1,7 @@
 import numpy as np
 from typedef import Array
 
+
 class Optimizer:
     def __init__(self, params: list[Array], lr: float):
         self.params = list(params)

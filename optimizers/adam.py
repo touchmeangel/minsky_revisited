@@ -2,6 +2,7 @@ from optimizers.base import Optimizer
 import numpy as np
 from typedef import Array
 
+
 class Adam(Optimizer):
     def __init__(
         self,
@@ -9,7 +10,7 @@ class Adam(Optimizer):
         lr: float = 1e-3,
         betas: tuple[float, float] = (0.9, 0.999),
         eps: float = 1e-8,
-        weight_decay: float = 0.0
+        weight_decay: float = 0.0,
     ):
         super().__init__(params, lr)
 
@@ -31,9 +32,11 @@ class Adam(Optimizer):
 
     def step(self, grads: list[Array]):
         grads = self._prepare_grads(grads)
-        
+
         for i, (param, grad) in enumerate(zip(self.params, grads)):
-            grad = grad + self.weight_decay * param # derivative of squared sum is 2*original sum, so we just embed that 2 into our weight decay so it easier to control
+            grad = (
+                grad + self.weight_decay * param
+            )  # derivative of squared sum is 2*original sum, so we just embed that 2 into our weight decay so it easier to control
 
             self.m[i] = self.b1 * self.m[i] + (1 - self.b1) * grad
 
@@ -42,7 +45,7 @@ class Adam(Optimizer):
             m_corrected = self.m[i] / (1 - self.unused_m)
             v_corrected = self.v[i] / (1 - self.unused_v)
 
-            param -= self.lr * m_corrected/(np.sqrt(v_corrected) + self.eps)
+            param -= self.lr * m_corrected / (np.sqrt(v_corrected) + self.eps)
 
         self.unused_m *= self.b1
         self.unused_v *= self.b2
