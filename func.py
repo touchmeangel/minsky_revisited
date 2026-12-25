@@ -1,14 +1,33 @@
+from collections.abc import Callable
+from typedef import Array
 import numpy as np
 
-def sigmoid(x):
+type ActivationFn = Callable[[Array], Array]
+
+
+class Activation:
+    func: ActivationFn
+    dfunc: ActivationFn
+    
+    def __init__(self, func: ActivationFn, dfunc: ActivationFn) -> None:
+        pass
+
+def sigmoid(x: Array) -> Array:
     return 1 / (1 + np.exp(-x))
 
-def derivative_sigmoid(x):
+
+def derivative_sigmoid(x: Array) -> Array:
     s = sigmoid(x)
     return s * (1 - s)
 
-def relu(x):
+
+def relu(x: Array) -> Array:
     return np.maximum(0, x)
 
-def derivative_relu(x):
-    return (x > 0).astype(float)
+
+def derivative_relu(x: Array) -> Array:
+    return (x > 0).astype(np.float64)
+
+
+SIGMOID = Activation(sigmoid, derivative_sigmoid)
+RELU = Activation(relu, derivative_relu)
