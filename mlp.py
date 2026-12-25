@@ -39,17 +39,7 @@ class MLP:
     # np.mean(sq)                       # 8 / 4 = 2.0  -> divides by N * K (samples * outputs)
     # np.mean(np.sum(sq, axis=1))       # (4 + 4) / 2 = 4.0  -> divides by N only
     
-    def gradients(self, zs: list[Array], activations: list[Array], Y: Array) -> list[Gradient]:
-
-        # Conv
-        # a = z
-        # zij = b + ∑ W*a^L-1[i:i+n, j:j+m]
-        # ∂a/∂W = ?
-        # ∂a/∂z = 1
-        # ∂z/∂W = ∑ ∂zij/∂W
-        # ∂zij/∂W = a^L-1[i:i+n, j:j+m]
-        # ∂z/∂a^L-1 = ∑ W
-        
+    def gradients(self, zs: list[Array], activations: list[Array], Y: Array) -> list[Gradient]:        
         grads: list[Gradient] = []
         delta = self.loss.derivative(zs[-1], Y)
         for i in reversed(range(len(self.layers))):
