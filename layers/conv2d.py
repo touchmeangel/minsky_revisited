@@ -1,6 +1,5 @@
 from layers.base import Gradient, Layer
 from typedef import Array
-import numpy as np
 
 
 class Conv2D(Layer):

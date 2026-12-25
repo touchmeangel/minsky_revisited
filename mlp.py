@@ -1,7 +1,5 @@
 import numpy as np
 
-from func import RELU, SIGMOID
-from layers.linear import Linear
 from optimizers.base import Optimizer
 from layers.base import Layer, Gradient
 from loss.base import Loss
