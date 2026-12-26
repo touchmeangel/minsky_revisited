@@ -30,6 +30,9 @@ def relu(x: Array) -> Array:
 def derivative_relu(x: Array) -> Array:
     return (x > 0).astype(np.float64)
 
+def nothing(x: Array) -> Array:
+    return x
 
 SIGMOID = Activation(sigmoid, derivative_sigmoid)
 RELU = Activation(relu, derivative_relu)
+DEFAULT = Activation(nothing, nothing)
