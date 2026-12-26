@@ -8,18 +8,17 @@ class Conv2D(Layer):
     def __init__(self, kernel_shape: tuple[int, int], seed=None) -> None: # how multiple layers work, and how do i implment all the features pytorch has
         rng = np.random.default_rng(seed)
 
-        super().__init__(rng.standard_normal(kernel_shape), np.zeros(kernel_shape), DEFAULT)
+        super().__init__(rng.standard_normal(kernel_shape), np.zeros(1), DEFAULT)
     
     def feedforward(self, X: Array) -> tuple[Array, Array]: # X is matrix that represents an image
         n = X.shape[0] - self.weights.shape[0] + 1
         m = X.shape[1] - self.weights.shape[1] + 1
-        z = np.zeros((n, m)) # how pytorch does this?
+        z = np.zeros((n, m))
         
         for i in range(n):
             for j in range(m):
-                z[i][j] = np.sum(self.weights*X[i:i+self.weights.shape[0], j:j+self.weights.shape[1]] + self.biases)
+                z[i][j] = np.sum(self.weights*X[i:i+self.weights.shape[0], j:j+self.weights.shape[1]]) + self.biases.item()
 
-        # do they also skip activation func?
         return z, z
 
     def backtrack(
