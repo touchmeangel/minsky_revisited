@@ -1,8 +1,6 @@
 from abc import ABC, abstractmethod
-from func import Activation
 from typedef import Array
-import numpy as np
-
+from func import Activation
 
 class Gradient:
     def __init__(self, weights: Array, biases: Array) -> None:
@@ -11,14 +9,12 @@ class Gradient:
 
 
 class Layer(ABC):
-    def __init__(self, i: int, o: int, activation: Activation, seed=None) -> None:
-        rng = np.random.default_rng(seed)
-
-        self.weights = rng.standard_normal((i, o)) * np.sqrt(2 / i)
-        self.biases = np.zeros(o)
+    def __init__(self, weights: Array, biases: Array, activation: Activation, seed=None) -> None:
+        self.weights = weights
+        self.biases = biases
 
         self.activation = activation
-
+    
     @abstractmethod
     def feedforward(self, X: Array) -> tuple[Array, Array]:
         raise NotImplementedError()
