@@ -32,22 +32,17 @@ class Conv2D(Layer):
         # ∂zij/∂W = a^L-1[i:i+n, j:j+m]
         # ∂z/∂a^L-1 = ∑ W
 
-        n = prev_a.shape[0] - self.weights.shape[0] + 1
-        m = prev_a.shape[1] - self.weights.shape[1] + 1
+        n, m = z.shape
 
-        dz_dW = np.zeros_like(self.weights)
+        grad_W = np.zeros_like(self.weights)
+        grad_b = delta.sum()
         for i in range(n):
             for j in range(m):
-                dz_dW += prev_a[i:i+self.weights.shape[0], j:j+self.weights.shape[1]]
-            
-        grad_W = (dz_dW.T @ delta) / dz_dW.shape[0]
-        grad_b = delta.mean(axis=0)
-
-        dz_da = np.zeros_like(prev_a)
+                grad_W += delta[i][j] * prev_a[i:i+self.weights.shape[0], j:j+self.weights.shape[1]]
+        
+        new_delta = np.zeros_like(prev_a)
         for i in range(n):
             for j in range(m):
-                dz_da[i:i+self.weights.shape[0], j:j+self.weights.shape[1]] += self.weights
+                new_delta[i:i+self.weights.shape[0], j:j+self.weights.shape[1]] += delta[i][j] * self.weights
                 
-        delta = delta @ dz_da.T
-
-        return (delta, Gradient(grad_W, grad_b))
+        return (new_delta, Gradient(grad_W, grad_b))
