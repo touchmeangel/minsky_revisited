@@ -17,19 +17,15 @@ class Conv2D(Layer):
         if input_channels != self.input_channels:
             raise RuntimeError("Incorrect input channels shape")
         
-        n = x - self.weights.shape[0] + 1
-        m = y - self.weights.shape[1] + 1
+        n = x - self.weights.shape[2] + 1
+        m = y - self.weights.shape[3] + 1
         z = np.zeros((self.output_channels, n, m))
 
         for i in range(self.output_channels):
             for j in range(n):
                 for k in range(m):
-                    #                   inputchannels, n, m
-                    #                   ->
-                    #                   inputchannels, 1
-                    z[i][j][k] = np.sum(self.weights[i]*X[:, j:j+self.weights.shape[0], k:k+self.weights.shape[1]], axis=(1, 2))
+                    z[i][j][k] = np.sum(self.weights[i]*X[:, j:j+self.weights.shape[2], k:k+self.weights.shape[3]]) + self.biases[i]
 
-        z += self.biases
         return self.activation.func(z), z
 
     def backtrack(
