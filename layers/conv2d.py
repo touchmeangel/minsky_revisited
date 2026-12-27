@@ -32,9 +32,9 @@ class Conv2D(Layer):
         # ∂zij/∂W = a^L-1[i:i+n, j:j+m]
         # ∂z/∂a^L-1 = ∑ W
 
-        n, m = z.shape
-
         delta = delta * self.activation.dfunc(z)
+        
+        n, m = z.shape
 
         grad_W = np.zeros_like(self.weights)
         grad_b = delta.sum().reshape((1,))
