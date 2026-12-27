@@ -1,14 +1,14 @@
 from layers.base import Gradient, Layer
 from typedef import Array
-from func import DEFAULT
+from func import Activation
 
 import numpy as np
 
 class Conv2D(Layer):
-    def __init__(self, kernel_shape: tuple[int, int], seed=None) -> None:
+    def __init__(self, kernel_shape: tuple[int, int], activation: Activation, seed=None) -> None:
         rng = np.random.default_rng(seed)
 
-        super().__init__(rng.standard_normal(kernel_shape), np.zeros(1), DEFAULT)
+        super().__init__(rng.standard_normal(kernel_shape), np.zeros(1), activation)
     
     def feedforward(self, X: Array) -> tuple[Array, Array]:
         n = X.shape[0] - self.weights.shape[0] + 1
@@ -19,7 +19,7 @@ class Conv2D(Layer):
             for j in range(m):
                 z[i][j] = np.sum(self.weights*X[i:i+self.weights.shape[0], j:j+self.weights.shape[1]]) + self.biases.item()
 
-        return z, z
+        return self.activation.func(z), z
 
     def backtrack(
         self, delta: Array, z: Array, prev_a: Array
@@ -33,6 +33,8 @@ class Conv2D(Layer):
         # ∂z/∂a^L-1 = ∑ W
 
         n, m = z.shape
+
+        delta = delta * self.activation.dfunc(z)
 
         grad_W = np.zeros_like(self.weights)
         grad_b = delta.sum().reshape((1,))
