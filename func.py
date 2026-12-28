@@ -34,8 +34,10 @@ def derivative_relu(x: Array) -> Array:
 def linear(x: Array) -> Array:
     return x
 
+
 def derivative_linear(x: Array) -> Array:
     return np.ones_like(x)
+
 
 SIGMOID = Activation(sigmoid, derivative_sigmoid)
 RELU = Activation(relu, derivative_relu)

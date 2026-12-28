@@ -3,11 +3,14 @@ from typedef import Array
 from func import Activation
 import numpy as np
 
+
 class Linear(Layer):
     def __init__(self, i: int, o: int, activation: Activation, seed=None) -> None:
         rng = np.random.default_rng(seed)
 
-        super().__init__(rng.standard_normal((i, o)) * np.sqrt(2 / i), np.zeros(o), activation)
+        super().__init__(
+            rng.standard_normal((i, o)) * np.sqrt(2 / i), np.zeros(o), activation
+        )
 
     def feedforward(self, X: Array) -> tuple[Array, Array]:
         z = X @ self.weights + self.biases
