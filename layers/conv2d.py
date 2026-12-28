@@ -39,19 +39,22 @@ class Conv2D(Layer):
         # ∂zij/∂W = a^L-1[i:i+n, j:j+m]
         # ∂z/∂a^L-1 = ∑ W
 
-        delta = delta * self.activation.dfunc(z)
+        delta *= self.activation.dfunc(z)
         
-        n, m = z.shape
+        output_channels, n, m = z.shape
 
         grad_W = np.zeros_like(self.weights)
-        grad_b = delta.sum().reshape((1,))
-        for i in range(n):
-            for j in range(m):
-                grad_W += delta[i][j] * prev_a[i:i+self.weights.shape[0], j:j+self.weights.shape[1]]
+        grad_b = delta.sum(axis=(1, 2)).reshape((-1,))
+        for i in range(self.input_channels):
+            for o in range(self.output_channels):
+                for j in range(n):
+                    for k in range(m):
+                        grad_W[o][i] += delta[o, j, k] * prev_a[i, j:j+self.weights.shape[2], k:k+self.weights.shape[3]]
         
         new_delta = np.zeros_like(prev_a)
-        for i in range(n):
-            for j in range(m):
-                new_delta[i:i+self.weights.shape[0], j:j+self.weights.shape[1]] += delta[i][j] * self.weights
+        for i in range(self.output_channels):
+            for j in range(n):
+                for k in range(m):
+                    new_delta[:, j:j+self.weights.shape[2], k:k+self.weights.shape[3]] += delta[i, j, k] * self.weights[i]
                 
         return (new_delta, Gradient(grad_W, grad_b))
